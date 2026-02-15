@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Paper Chromatography Simulation: Food Colouring F</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Paper Chromatography: Investigate Food Colouring F</h1>
+      <p class="subtitle">Secondary 1 • G3 Science • Identify whether a toxic dye is present in food colouring F.</p>
+    </div>
+    <div class="toolbar">
+      <button id="btnReset" class="btn">Reset</button>
+      <button id="btnHelp" class="btn btnGhost">Help</button>
+      <button id="btnAssessment" class="btn btnPrimary">Assessment</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>1) Setup</h2>
+      <ol class="steps">
+        <li>Drag each bottle (W, X, Y, Z, F) to its <strong>cross</strong> on the start line.</li>
+        <li>Tap the cross several times to make a <strong>dark spot</strong>.</li>
+      </ol>
+
+      <div class="bottles" aria-label="Dye bottles">
+        <div class="bottle" draggable="true" data-dye="W" role="button" tabindex="0">
+          <div class="cap"></div><div class="label">W</div><div class="hint">toxic</div>
+        </div>
+        <div class="bottle" draggable="true" data-dye="X" role="button" tabindex="0">
+          <div class="cap"></div><div class="label">X</div><div class="hint">toxic</div>
+        </div>
+        <div class="bottle" draggable="true" data-dye="Y" role="button" tabindex="0">
+          <div class="cap"></div><div class="label">Y</div><div class="hint">toxic</div>
+        </div>
+        <div class="bottle" draggable="true" data-dye="Z" role="button" tabindex="0">
+          <div class="cap"></div><div class="label">Z</div><div class="hint">toxic</div>
+        </div>
+        <div class="bottle bottleF" draggable="true" data-dye="F" role="button" tabindex="0">
+          <div class="cap"></div><div class="label">F</div><div class="hint">unknown</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>2) Chromatography</h2>
+      <ol class="steps">
+        <li>Fill the basin with water to <strong>2 cm</strong> depth.</li>
+        <li>Place the paper so the <strong>start line stays above</strong> the water.</li>
+        <li>Run the time‑lapse to observe separation.</li>
+      </ol>
+
+      <div class="controls">
+        <div class="controlRow">
+          <label>Water depth:</label>
+          <div class="meter">
+            <div class="meterFill" id="waterFill"></div>
+            <div class="meterMarks">
+              <span>0 cm</span><span>1 cm</span><span class="mark2">2 cm</span><span>3 cm</span><span>4 cm</span><span>5 cm</span><span>6 cm</span>
+            </div>
+          </div>
+          <button id="btnPour" class="btn">Pour water</button>
+        </div>
+
+        <div class="controlRow">
+          <button id="btnPlacePaper" class="btn">Place paper in basin</button>
+          <button id="btnRun" class="btn btnPrimary" disabled>Run time‑lapse</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>3) Analysis</h2>
+      <ol class="steps">
+        <li>Use the <strong>Measure</strong> tool to record distances of spots from the start line.</li>
+        <li>Compare lanes and decide which toxic dye matches components in <strong>F</strong>.</li>
+      </ol>
+
+      <div class="controls">
+        <div class="controlRow">
+          <button id="btnMeasure" class="btn">Measure</button>
+          <button id="btnCompare" class="btn btnGhost" disabled>Side‑by‑side comparison</button>
+        </div>
+
+        <div class="tableWrap">
+          <table id="measureTable">
+            <thead>
+              <tr><th>Lane</th><th>Measured spot distance (cm)</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>W</td><td class="mCell" data-lane="W">—</td><td contenteditable="true" class="noteCell" aria-label="Notes for W"></td></tr>
+              <tr><td>X</td><td class="mCell" data-lane="X">—</td><td contenteditable="true" class="noteCell" aria-label="Notes for X"></td></tr>
+              <tr><td>Y</td><td class="mCell" data-lane="Y">—</td><td contenteditable="true" class="noteCell" aria-label="Notes for Y"></td></tr>
+              <tr><td>Z</td><td class="mCell" data-lane="Z">—</td><td contenteditable="true" class="noteCell" aria-label="Notes for Z"></td></tr>
+              <tr><td>F</td><td class="mCell" data-lane="F">—</td><td contenteditable="true" class="noteCell" aria-label="Notes for F"></td></tr>
+            </tbody>
+          </table>
+          <p class="smallNote">Tip: Measure each separated spot in a lane (e.g., “2.6, 4.5”). Use commas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sim">
+      <div class="simHeader">
+        <div class="status" id="statusText" aria-live="polite">Drag bottles to the crosses on the start line.</div>
+        <div class="legend">
+          <span class="chip">Start line</span>
+          <span class="chip">Solvent front</span>
+          <span class="chip">Spots</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="basin" id="basin">
+          <div class="basinGlass"></div>
+          <div class="water" id="water"></div>
+          <div class="depthLabel" id="depthLabel">0.0 cm</div>
+          <div class="paperHolder" id="paperHolder">
+            <canvas id="paperCanvas" width="760" height="560" aria-label="Chromatography paper"></canvas>
+          </div>
+        </div>
+
+        <div class="hintBox" id="hintBox">
+          <strong>Goal:</strong> Determine whether food colouring <strong>F</strong> contains any of the toxic dyes (<strong>W</strong>, <strong>X</strong>, <strong>Y</strong>, <strong>Z</strong>) by comparing spot positions.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Help modal -->
+  <div class="modalBackdrop hidden" id="helpModal">
+    <div class="modal">
+      <div class="modalHeader">
+        <h3>How to use this simulation</h3>
+        <button class="btn btnGhost" id="btnCloseHelp">Close</button>
+      </div>
+      <div class="modalBody">
+        <ul class="helpList">
+          <li><strong>Setup:</strong> Drag each bottle to its cross. Tap the cross a few times to make a dark spot.</li>
+          <li><strong>Water depth:</strong> Click “Pour water”. It stops automatically at <strong>2.0 cm</strong>.</li>
+          <li><strong>Place paper:</strong> Click “Place paper in basin”. The start line must remain above the water.</li>
+          <li><strong>Run:</strong> Click “Run time‑lapse” to watch the solvent front move upward continuously.</li>
+          <li><strong>Measure:</strong> Click “Measure”, then click the start line and a spot. The distance is shown in cm.</li>
+          <li><strong>Compare:</strong> Use “Side‑by‑side comparison” after running to view each chromatogram clearly.</li>
+        </ul>
+        <p class="smallNote">Paper chromatography separates components because different dyes dissolve and move at different speeds.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison modal -->
+  <div class="modalBackdrop hidden" id="compareModal">
+    <div class="modal modalWide">
+      <div class="modalHeader">
+        <h3>Side‑by‑side chromatograms</h3>
+        <button class="btn btnGhost" id="btnCloseCompare">Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="compareGrid" id="compareGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assessment modal -->
+  <div class="modalBackdrop hidden" id="assessmentModal">
+    <div class="modal">
+      <div class="modalHeader">
+        <h3>Assessment</h3>
+        <button class="btn btnGhost" id="btnCloseAssessment">Close</button>
+      </div>
+      <div class="modalBody">
+        <p class="smallNote">Based on the chromatogram of <strong>F</strong>, which toxic dye is present?</p>
+        <div class="assessImgWrap">
+          <img id="assessImg" alt="Chromatogram reference" />
+        </div>
+
+        <label for="answerBox" class="lbl">Your answer (W, X, Y or Z):</label>
+        <div class="answerRow">
+          <input id="answerBox" type="text" maxlength="1" inputmode="text" />
+          <button id="btnCheck" class="btn btnPrimary">Check</button>
+        </div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+
+        <div class="divider"></div>
+        <button id="btnResetFromAssess" class="btn">Reset experiment</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
